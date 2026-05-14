@@ -1,4 +1,5 @@
-# RISC-V Log Analyzer Version A
+
+# RISC-V Log Analyzer Final Version
 
 A simple shell script tool to analyze RISC-V simulation log files.
 
