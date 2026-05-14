@@ -14,7 +14,9 @@ show_help() {
 }
 
 get_failed_tests() {
-    grep "TEST FAIL" "$LOGFILE" | awk -F': ' '{print $2}' | awk '{print $1}'
+    get_failed_tests() {
+    grep "TEST FAIL" "$LOGFILE" | awk -F': ' '{print $2}' | awk '{print $1}' || true
+}
 }
 
 # Check logfile argument
@@ -73,6 +75,8 @@ PASS_COUNT=$(grep -c "TEST PASS" "$LOGFILE" || true)
 FAIL_COUNT=$(grep -c "TEST FAIL" "$LOGFILE" || true)
 SKIP_COUNT=$(grep -c "TEST SKIP" "$LOGFILE" || true)
 
+
+
 TOTAL=$((PASS_COUNT + FAIL_COUNT + SKIP_COUNT))
 
 # Pass rate
@@ -82,26 +86,32 @@ else
     PASS_RATE=$(awk "BEGIN {printf \"%.2f\", ($PASS_COUNT/$TOTAL)*100}")
 fi
 
-FAILED_TESTS=$(get_failed_tests)
+FAILED_TESTS=$(get_failed_tests || true)
 
-# -------------------------
+
 # SIMPLE TIMING LOGIC
-# -------------------------
 
-TIMES=$(grep -oE '[0-9]+\.[0-9]+s' "$LOGFILE" | tr -d 's')
 
-MIN=$(echo "$TIMES" | sort -n | head -1)
-MAX=$(echo "$TIMES" | sort -n | tail -1)
+TIMES=$(grep -oE '[0-9]+\.[0-9]+s' "$LOGFILE" | tr -d 's' || true)
 
-AVG=$(echo "$TIMES" | awk '
-{
-    sum += $1
-    count++
-}
-END {
-    if (count > 0)
-        printf "%.2f", sum/count
-}')
+if [[ -z "${TIMES:-}" ]]; then
+    MIN=0
+    MAX=0
+    AVG=0
+else
+    MIN=$(echo "$TIMES" | sort -n | head -1)
+    MAX=$(echo "$TIMES" | sort -n | tail -1)
+
+    AVG=$(echo "$TIMES" | awk '
+    {
+        sum += $1
+        count++
+    }
+    END {
+        if (count > 0)
+            printf "%.2f", sum/count
+    }')
+fi
 
 # Build report
 if [[ "$FORMAT" == "text" ]]; then
@@ -154,3 +164,4 @@ if [[ $FAIL_COUNT -gt 0 ]]; then
 else
     exit 0
 fi
+
