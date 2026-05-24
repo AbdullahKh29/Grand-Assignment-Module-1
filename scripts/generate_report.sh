@@ -1,4 +1,5 @@
 #!/bin/bash
+# creat directory for output
 
 mkdir -p output
 

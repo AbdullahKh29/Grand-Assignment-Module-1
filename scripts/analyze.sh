@@ -14,9 +14,8 @@ show_help() {
 }
 
 get_failed_tests() {
-    get_failed_tests() {
     grep "TEST FAIL" "$LOGFILE" | awk -F': ' '{print $2}' | awk '{print $1}' || true
-}
+
 }
 
 # Check logfile argument
